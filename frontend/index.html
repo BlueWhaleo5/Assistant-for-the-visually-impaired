@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Visual Assistant – See Beyond</title>
+  <meta name="description"
+    content="AI-powered camera assistant for visually impaired users – obstacle detection, OCR, and visual question answering." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+  <!-- Header -->
+  <header class="app-header" role="banner">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="20" cy="20" r="19" stroke="url(#lg1)" stroke-width="2" />
+            <path d="M8 20C8 20 12 12 20 12C28 12 32 20 32 20C32 20 28 28 20 28C12 28 8 20 8 20Z" stroke="url(#lg1)"
+              stroke-width="2" fill="none" />
+            <circle cx="20" cy="20" r="5" fill="url(#lg1)" />
+            <defs>
+              <linearGradient id="lg1" x1="0" y1="0" x2="40" y2="40">
+                <stop offset="0%" stop-color="#6C63FF" />
+                <stop offset="100%" stop-color="#00D4FF" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div>
+          <h1 class="logo-title">AI Visual Assistant</h1>
+          <p class="logo-sub">See Beyond · Camera AI for All</p>
+        </div>
+      </div>
+      <div class="header-badge" aria-label="AI for Social Good">🌍 AI for Social Good</div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="app-main" role="main">
+
+    <!-- Camera Section -->
+    <section class="camera-section" aria-label="Camera viewfinder">
+      <div class="camera-wrapper">
+        <video id="cameraFeed" autoplay playsinline muted aria-label="Live camera feed"></video>
+        <canvas id="overlayCanvas" aria-hidden="true"></canvas>
+        <div class="camera-overlay-ui">
+          <div class="scan-ring" aria-hidden="true"></div>
+        </div>
+        <div id="cameraPlaceholder" class="camera-placeholder" aria-live="polite">
+          <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <rect x="4" y="12" width="56" height="40" rx="6" stroke="currentColor" stroke-width="2" />
+            <circle cx="32" cy="32" r="10" stroke="currentColor" stroke-width="2" />
+            <circle cx="32" cy="32" r="4" fill="currentColor" />
+            <path d="M24 12 L28 6 H36 L40 12" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+          </svg>
+          <p>Camera not started</p>
+          <button id="startCameraBtn" class="btn btn-primary btn-large" aria-label="Start camera">
+            Start Camera
+          </button>
+        </div>
+      </div>
+
+      <!-- Camera controls -->
+      <div class="camera-controls">
+        <button id="switchCameraBtn" class="btn btn-ghost" aria-label="Switch camera (front/back)"
+          title="Switch camera [S]" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M20 7H4M4 7l4-4M4 7l4 4M4 17h16M20 17l-4-4M20 17l-4 4" />
+          </svg>
+          Switch
+        </button>
+        <div id="cameraStatus" class="status-pill status-idle" role="status" aria-live="polite">
+          <span class="status-dot"></span>
+          <span id="cameraStatusText">Camera off</span>
+        </div>
+        <button id="realtimeBtn" class="btn btn-realtime" aria-label="Toggle real-time scanning"
+          title="Real-time scan [L]" hidden>
+          <span class="realtime-icon" aria-hidden="true">⚡</span>
+          <span id="realtimeBtnText">Live Scan</span>
+        </button>
+        <button id="stopCameraBtn" class="btn btn-ghost btn-danger" aria-label="Stop camera" hidden>
+          Stop
+        </button>
+      </div>
+      <div id="streamingStatus" class="streaming-status-bar" hidden aria-live="polite">
+        <span class="stream-dot" aria-hidden="true"></span>
+        <span id="streamStatusText">Scanning…</span>
+        <span id="fpsBadge" class="fps-badge">– fps</span>
+        <span id="motionBadge" class="motion-badge" hidden>🔄 Motion detected</span>
+      </div>
+    </section>
+
+    <!-- Feature Tabs -->
+    <section class="features-section" aria-label="AI features">
+      <div class="tabs" role="tablist" aria-label="AI Assistant modes">
+        <button class="tab active" id="tab-obstacle" role="tab" aria-selected="true" aria-controls="panel-obstacle"
+          data-tab="obstacle" title="[1]">
+          <span class="tab-icon" aria-hidden="true">🚧</span>
+          <span>Obstacle Detection</span>
+        </button>
+        <button class="tab" id="tab-ocr" role="tab" aria-selected="false" aria-controls="panel-ocr" data-tab="ocr"
+          title="[2]">
+          <span class="tab-icon" aria-hidden="true">📖</span>
+          <span>Read Text (OCR)</span>
+        </button>
+        <button class="tab" id="tab-vqa" role="tab" aria-selected="false" aria-controls="panel-vqa" data-tab="vqa"
+          title="[3]">
+          <span class="tab-icon" aria-hidden="true">🧠</span>
+          <span>Ask About Scene</span>
+        </button>
+      </div>
+
+      <!-- Panel: Obstacle Detection -->
+      <div class="tab-panel active" id="panel-obstacle" role="tabpanel" aria-labelledby="tab-obstacle">
+        <p class="panel-description">
+          Detect objects and obstacles in your environment with distance warnings. Press <kbd>Space</kbd> or tap the
+          button.
+        </p>
+        <button id="detectBtn" class="btn btn-primary btn-capture" aria-label="Capture and detect obstacles">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="12" r="3" fill="currentColor" />
+          </svg>
+          Capture &amp; Detect
+        </button>
+        <div id="detectResult" class="result-area" aria-live="polite" aria-label="Detection results"></div>
+      </div>
+
+      <!-- Panel: OCR -->
+      <div class="tab-panel" id="panel-ocr" role="tabpanel" aria-labelledby="tab-ocr" hidden>
+        <p class="panel-description">
+          Point at any label, sign, or document. The AI will read and speak the text aloud.
+        </p>
+        <div class="ocr-lang-selector">
+          <label for="ocrLang" class="form-label">Language:</label>
+          <select id="ocrLang" class="form-select" aria-label="OCR language">
+            <option value="en">English</option>
+            <option value="vi">Tiếng Việt</option>
+            <option value="en-vi">English + Vietnamese</option>
+          </select>
+        </div>
+        <button id="ocrBtn" class="btn btn-primary btn-capture" aria-label="Capture and read text">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="12" r="3" fill="currentColor" />
+          </svg>
+          Capture &amp; Read Text
+        </button>
+        <div id="ocrResult" class="result-area" aria-live="polite" aria-label="OCR results"></div>
+      </div>
+
+      <!-- Panel: VQA -->
+      <div class="tab-panel" id="panel-vqa" role="tabpanel" aria-labelledby="tab-vqa" hidden>
+        <p class="panel-description">
+          Ask anything about the scene: <em>"Is the path clear?"</em>, <em>"How many chairs?"</em>, <em>"What color is
+            this?"</em> Leave blank for a general description.
+        </p>
+        <div class="vqa-input-row">
+          <label for="vqaQuestion" class="form-label">Your question:</label>
+          <input type="text" id="vqaQuestion" class="form-input" placeholder="e.g. Is there an obstacle in front of me?"
+            aria-label="Visual question" />
+        </div>
+        <div class="vqa-quick-questions" aria-label="Quick question suggestions">
+          <span class="quick-label">Quick:</span>
+          <button class="chip" data-q="Is the path in front of me clear?">Path clear?</button>
+          <button class="chip" data-q="How many people are in the scene?">People?</button>
+          <button class="chip" data-q="What color is the object in front of me?">Color?</button>
+          <button class="chip" data-q="What is written on the sign?">Sign text?</button>
+          <button class="chip" data-q="How many chairs are in the room?">Chairs?</button>
+        </div>
+        <button id="vqaBtn" class="btn btn-primary btn-capture" aria-label="Capture and ask question about scene">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="12" r="3" fill="currentColor" />
+          </svg>
+          Capture &amp; Ask
+        </button>
+        <div id="vqaResult" class="result-area" aria-live="polite" aria-label="VQA results"></div>
+      </div>
+    </section>
+
+    <!-- Audio Player (shared) -->
+    <section class="audio-section" id="audioSection" aria-label="Audio response" hidden>
+      <div class="audio-player">
+        <div class="audio-icon" aria-hidden="true">🔊</div>
+        <div class="audio-info">
+          <p class="audio-label">AI Response</p>
+          <audio id="audioPlayer" controls aria-label="AI voice response"></audio>
+        </div>
+        <button id="replayBtn" class="btn btn-ghost btn-sm" aria-label="Replay audio">
+          ↺ Replay
+        </button>
+      </div>
+    </section>
+
+    <!-- Keyboard shortcut hint -->
+    <footer class="shortcuts-hint" aria-label="Keyboard shortcuts">
+      <kbd>Space</kbd> Capture &nbsp;|&nbsp;
+      <kbd>L</kbd> Live Scan &nbsp;|&nbsp;
+      <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Switch mode &nbsp;|&nbsp;
+      <kbd>S</kbd> Switch camera &nbsp;|&nbsp;
+      <kbd>R</kbd> Replay audio
+    </footer>
+  </main>
+
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="loading-overlay" role="alert" aria-live="assertive" aria-label="Processing" hidden>
+    <div class="loading-card">
+      <div class="spinner" aria-hidden="true"></div>
+      <p id="loadingText" class="loading-text">Processing…</p>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+
+</html>
