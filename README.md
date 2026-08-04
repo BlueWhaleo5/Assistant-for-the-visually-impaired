@@ -117,7 +117,6 @@ Assistant-for-the-visually-impaired/
 This project addresses real barriers faced by visually impaired people, helping them navigate spaces, read text they can't see, and understand scenes around them using freely available open source AI models that run entirely on a consumer laptop with no GPU required.
 
 ---
-
 ## License
 
 MIT — see [LICENSE](LICENSE)
